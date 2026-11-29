@@ -3,7 +3,7 @@ module
 public import Mathlib
 
 /-!
-# Challenge: the rate of the heavy-ball method at four condition numbers
+# Challenge: the rate of the heavy-ball method
 
 Polyak's heavy-ball method, `x (t + 2) = x (t + 1) - γ ∇f (x (t + 1)) + β (x (t + 1) - x t)`, is the
 prototype of the momentum methods of machine learning. On the class of `L`-smooth `μ`-strongly
@@ -11,11 +11,17 @@ convex functions it cannot reach the accelerated rate of quadratics, and M. Hern
 Rate Constant of Heavy-Ball Momentum on Smooth Strongly Convex Functions*, arXiv:2611.12310 (2026),
 determines how fast it can be: the best rate is `1 - c(κ)/κ` with `c(κ) → 8`, where `κ = L/μ`.
 
-Section 8.1 and Appendix C of that paper give explicit rational tunings `(γ, β)` at
-`κ = 100, 400, 1000, 10000` and prove, with a Lyapunov function verified in exact arithmetic, that
-they have the rates `1 - c/κ` with `c = 5.032, 6.173, 6.734, 7.548` on the whole class, in every
-dimension. The statements below are these four rates, with explicit constants, for every real
-Hilbert space, and the fact that each rate is attained on a quadratic of the class.
+**Theorem B of that paper** is the upper bound: for every `κ ≥ 400`, with `s = κ^(-1/2)`,
+`C = 8 - 64 s`, `r = 1 - C s²`, the tuning `β = r (r - 4 s)`, `γ = C s (4 + C s)/L` has the rate
+`r = 1 - (8 - 64/√κ)/κ` on the whole class, in every dimension and from every pair of initial
+points, and the rate is attained on a quadratic of the class, already from rest. The first four
+statements below are this theorem, for every real Hilbert space, with the explicit constant `κ`,
+and the fact that this rate is smaller than the best rate of gradient descent.
+
+Section 8.1 and Appendix C of the paper give explicit rational tunings `(γ, β)` at
+`κ = 100, 400, 1000, 10000` with the better rates `1 - c/κ`, `c = 5.032, 6.173, 6.734, 7.548`.
+The next eight statements are these four rates, with explicit constants, and the fact that each
+is attained on a quadratic of the class.
 
 For comparison, the last two statements are the classical exact rate of gradient descent on the
 same class: `(κ - 1)/(κ + 1) = 1 - (2κ/(κ + 1))/κ` with the step size `2/(L + μ)`, and no better
@@ -46,6 +52,46 @@ def IsHeavyBall (γ β : ℝ) (g : E → E) (x : ℕ → E) : Prop :=
 /-- Gradient descent with step size `γ`, for the gradient `g`. -/
 def IsGradientDescent (γ : ℝ) (g : E → E) (x : ℕ → E) : Prop :=
   ∀ t, x (t + 1) = x t - γ • g (x t)
+
+/-- **Heavy-ball for every `κ ≥ 400`** (Hernanz, Theorem B): with `s = √(μ/L) = κ^(-1/2)` and the
+tuning `γ = C s (4 + C s)/L`, `β = r (r - 4 s)`, where `C = 8 - 64 s` and `r = 1 - C s²`, the
+method converges at the rate `r = 1 - (8 - 64/√κ)/κ` on every `L`-smooth `μ`-strongly convex
+function. The constant is `κ = L/μ`. -/
+theorem heavyBall_rate_of_le {μ L s : ℝ} (hμ : 0 < μ) (hκ : 400 * μ ≤ L) (hs : s = √(μ / L))
+    {f : E → ℝ} {g : E → E} (hf : IsSmoothStronglyConvex μ L f g) {xs : E} (hxs : g xs = 0)
+    {x : ℕ → E}
+    (hx : IsHeavyBall ((8 - 64 * s) * s * (4 + (8 - 64 * s) * s) / L)
+      ((1 - (8 - 64 * s) * s ^ 2) * (1 - (8 - 64 * s) * s ^ 2 - 4 * s)) g x) (t : ℕ) :
+    ‖x (t + 1) - xs‖ ≤
+      L / μ * (1 - (8 - 64 * s) * s ^ 2) ^ t * (‖x 1 - xs‖ + ‖x 0 - xs‖) := by
+  sorry
+
+/-- The rate of Theorem B is attained on a quadratic of the class, by a geometric sequence. -/
+theorem heavyBall_rate_of_le_sharp [Nontrivial E] {μ L s : ℝ} (hμ : 0 < μ) (hκ : 400 * μ ≤ L)
+    (hs : s = √(μ / L)) :
+    ∃ (f : E → ℝ) (g : E → E) (x : ℕ → E), IsSmoothStronglyConvex μ L f g ∧ g 0 = 0 ∧
+      IsHeavyBall ((8 - 64 * s) * s * (4 + (8 - 64 * s) * s) / L)
+        ((1 - (8 - 64 * s) * s ^ 2) * (1 - (8 - 64 * s) * s ^ 2 - 4 * s)) g x ∧ x 1 ≠ 0 ∧
+      ∀ t, ‖x (t + 1) - 0‖ = (1 - (8 - 64 * s) * s ^ 2) ^ t * ‖x 1 - 0‖ := by
+  sorry
+
+/-- The rate of Theorem B is attained from rest: on a quadratic of the class, the heavy-ball
+sequence with `x 1 = x 0 ≠ 0` has `‖x t - x⋆‖ ≥ rᵗ ‖x 0 - x⋆‖` for every `t`. -/
+theorem heavyBall_rate_of_le_sharp_rest [Nontrivial E] {μ L s : ℝ} (hμ : 0 < μ)
+    (hκ : 400 * μ ≤ L) (hs : s = √(μ / L)) :
+    ∃ (f : E → ℝ) (g : E → E) (x : ℕ → E), IsSmoothStronglyConvex μ L f g ∧ g 0 = 0 ∧
+      IsHeavyBall ((8 - 64 * s) * s * (4 + (8 - 64 * s) * s) / L)
+        ((1 - (8 - 64 * s) * s ^ 2) * (1 - (8 - 64 * s) * s ^ 2 - 4 * s)) g x ∧
+      x 1 = x 0 ∧ x 0 ≠ 0 ∧
+      ∀ t, (1 - (8 - 64 * s) * s ^ 2) ^ t * ‖x 0 - 0‖ ≤ ‖x t - 0‖ := by
+  sorry
+
+/-- For `κ ≥ 400` the rate of Theorem B is smaller than `(L - μ)/(L + μ) = (κ - 1)/(κ + 1)`, the
+best rate of gradient descent on the class (`gradientDescent_rate`,
+`gradientDescent_rate_sharp`). -/
+theorem rate_lt_gradientDescent {μ L s : ℝ} (hμ : 0 < μ) (hκ : 400 * μ ≤ L)
+    (hs : s = √(μ / L)) : 1 - (8 - 64 * s) * s ^ 2 < (L - μ) / (L + μ) := by
+  sorry
 
 /-- **Heavy-ball at `κ = 100`**: rate `1 - 5.032/κ`, on every `L`-smooth `L/100`-strongly
 convex function. -/

@@ -2,6 +2,10 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
+    "HeavyBall.heavyBall_rate_of_le",
+    "HeavyBall.heavyBall_rate_of_le_sharp",
+    "HeavyBall.heavyBall_rate_of_le_sharp_rest",
+    "HeavyBall.rate_lt_gradientDescent",
     "HeavyBall.heavyBall_rate_100",
     "HeavyBall.heavyBall_rate_100_sharp",
     "HeavyBall.heavyBall_rate_400",

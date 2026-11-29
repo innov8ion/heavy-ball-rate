@@ -149,6 +149,91 @@ structure Cert.Valid (c : Cert) : Prop where
   /-- `M² e₃ ≥ K`. -/
   KM : c.K ≤ c.e3 * c.M ^ 2
 
+/-- The Gram data with the entry `uu` equal to 1 and the others 0. -/
+def Gram.Euu : Gram := ⟨1, 0, 0, 0, 0, 0, 0, 0, 0, 0⟩
+
+/-- The Gram data with the entry `uw` equal to 1 and the others 0. -/
+def Gram.Euw : Gram := ⟨0, 1, 0, 0, 0, 0, 0, 0, 0, 0⟩
+
+/-- The Gram data with the entry `us` equal to 1 and the others 0. -/
+def Gram.Eus : Gram := ⟨0, 0, 1, 0, 0, 0, 0, 0, 0, 0⟩
+
+/-- The Gram data with the entry `up` equal to 1 and the others 0. -/
+def Gram.Eup : Gram := ⟨0, 0, 0, 1, 0, 0, 0, 0, 0, 0⟩
+
+/-- The Gram data with the entry `ww` equal to 1 and the others 0. -/
+def Gram.Eww : Gram := ⟨0, 0, 0, 0, 1, 0, 0, 0, 0, 0⟩
+
+/-- The Gram data with the entry `ws` equal to 1 and the others 0. -/
+def Gram.Ews : Gram := ⟨0, 0, 0, 0, 0, 1, 0, 0, 0, 0⟩
+
+/-- The Gram data with the entry `wp` equal to 1 and the others 0. -/
+def Gram.Ewp : Gram := ⟨0, 0, 0, 0, 0, 0, 1, 0, 0, 0⟩
+
+/-- The Gram data with the entry `ss` equal to 1 and the others 0. -/
+def Gram.Ess : Gram := ⟨0, 0, 0, 0, 0, 0, 0, 1, 0, 0⟩
+
+/-- The Gram data with the entry `sp` equal to 1 and the others 0. -/
+def Gram.Esp : Gram := ⟨0, 0, 0, 0, 0, 0, 0, 0, 1, 0⟩
+
+/-- The Gram data with the entry `pp` equal to 1 and the others 0. -/
+def Gram.Epp : Gram := ⟨0, 0, 0, 0, 0, 0, 0, 0, 0, 1⟩
+
+/-- Both sides of `Cert.Valid.diss_eq` are linear in the Gram data, so the identity holds once it
+holds at the ten Gram data with a single entry. This splits the identity into ten identities
+between numbers. -/
+theorem Cert.diss_eq_of_units {c : Cert}
+    (huu : c.diss Gram.Euu =
+      c.d1 * Gram.Euu.ip c.l1 c.l1 + c.d2 * Gram.Euu.ip c.l2 c.l2 + c.d3 * Gram.Euu.ip c.l3 c.l3)
+    (huw : c.diss Gram.Euw =
+      c.d1 * Gram.Euw.ip c.l1 c.l1 + c.d2 * Gram.Euw.ip c.l2 c.l2 + c.d3 * Gram.Euw.ip c.l3 c.l3)
+    (hus : c.diss Gram.Eus =
+      c.d1 * Gram.Eus.ip c.l1 c.l1 + c.d2 * Gram.Eus.ip c.l2 c.l2 + c.d3 * Gram.Eus.ip c.l3 c.l3)
+    (hup : c.diss Gram.Eup =
+      c.d1 * Gram.Eup.ip c.l1 c.l1 + c.d2 * Gram.Eup.ip c.l2 c.l2 + c.d3 * Gram.Eup.ip c.l3 c.l3)
+    (hww : c.diss Gram.Eww =
+      c.d1 * Gram.Eww.ip c.l1 c.l1 + c.d2 * Gram.Eww.ip c.l2 c.l2 + c.d3 * Gram.Eww.ip c.l3 c.l3)
+    (hws : c.diss Gram.Ews =
+      c.d1 * Gram.Ews.ip c.l1 c.l1 + c.d2 * Gram.Ews.ip c.l2 c.l2 + c.d3 * Gram.Ews.ip c.l3 c.l3)
+    (hwp : c.diss Gram.Ewp =
+      c.d1 * Gram.Ewp.ip c.l1 c.l1 + c.d2 * Gram.Ewp.ip c.l2 c.l2 + c.d3 * Gram.Ewp.ip c.l3 c.l3)
+    (hss : c.diss Gram.Ess =
+      c.d1 * Gram.Ess.ip c.l1 c.l1 + c.d2 * Gram.Ess.ip c.l2 c.l2 + c.d3 * Gram.Ess.ip c.l3 c.l3)
+    (hsp : c.diss Gram.Esp =
+      c.d1 * Gram.Esp.ip c.l1 c.l1 + c.d2 * Gram.Esp.ip c.l2 c.l2 + c.d3 * Gram.Esp.ip c.l3 c.l3)
+    (hpp : c.diss Gram.Epp =
+      c.d1 * Gram.Epp.ip c.l1 c.l1 + c.d2 * Gram.Epp.ip c.l2 c.l2 + c.d3 * Gram.Epp.ip c.l3 c.l3)
+    (G : Gram) : c.diss G = c.d1 * G.ip c.l1 c.l1 + c.d2 * G.ip c.l2 c.l2 + c.d3 * G.ip c.l3 c.l3 := by
+  simp only [Cert.diss, Cert.formP, Gram.ip, Gram.Euu, Gram.Euw, Gram.Eus, Gram.Eup, Gram.Eww, Gram.Ews, Gram.Ewp, Gram.Ess, Gram.Esp, Gram.Epp] at *
+  linear_combination G.uu * huu + G.uw * huw + G.us * hus + G.up * hup + G.ww * hww + G.ws * hws + G.wp * hwp + G.ss * hss + G.sp * hsp + G.pp * hpp
+
+/-- The same for `Cert.Valid.lower_eq`. -/
+theorem Cert.lower_eq_of_units {c : Cert}
+    (huu : c.formP Gram.Euu (1, 0, 0, 0) (0, 1, 0, 0) (0, 0, 1, 0) + 1 / (2 * (1 - c.q)) * Gram.Euu.ip (0, 0, 1, 0) (0, 0, 1, 0) =
+      c.g1 * Gram.Euu.ip c.m1 c.m1 + c.g2 * Gram.Euu.ip c.m2 c.m2 + c.e3 * Gram.Euu.ip (1, 0, 0, 0) (1, 0, 0, 0))
+    (huw : c.formP Gram.Euw (1, 0, 0, 0) (0, 1, 0, 0) (0, 0, 1, 0) + 1 / (2 * (1 - c.q)) * Gram.Euw.ip (0, 0, 1, 0) (0, 0, 1, 0) =
+      c.g1 * Gram.Euw.ip c.m1 c.m1 + c.g2 * Gram.Euw.ip c.m2 c.m2 + c.e3 * Gram.Euw.ip (1, 0, 0, 0) (1, 0, 0, 0))
+    (hus : c.formP Gram.Eus (1, 0, 0, 0) (0, 1, 0, 0) (0, 0, 1, 0) + 1 / (2 * (1 - c.q)) * Gram.Eus.ip (0, 0, 1, 0) (0, 0, 1, 0) =
+      c.g1 * Gram.Eus.ip c.m1 c.m1 + c.g2 * Gram.Eus.ip c.m2 c.m2 + c.e3 * Gram.Eus.ip (1, 0, 0, 0) (1, 0, 0, 0))
+    (hup : c.formP Gram.Eup (1, 0, 0, 0) (0, 1, 0, 0) (0, 0, 1, 0) + 1 / (2 * (1 - c.q)) * Gram.Eup.ip (0, 0, 1, 0) (0, 0, 1, 0) =
+      c.g1 * Gram.Eup.ip c.m1 c.m1 + c.g2 * Gram.Eup.ip c.m2 c.m2 + c.e3 * Gram.Eup.ip (1, 0, 0, 0) (1, 0, 0, 0))
+    (hww : c.formP Gram.Eww (1, 0, 0, 0) (0, 1, 0, 0) (0, 0, 1, 0) + 1 / (2 * (1 - c.q)) * Gram.Eww.ip (0, 0, 1, 0) (0, 0, 1, 0) =
+      c.g1 * Gram.Eww.ip c.m1 c.m1 + c.g2 * Gram.Eww.ip c.m2 c.m2 + c.e3 * Gram.Eww.ip (1, 0, 0, 0) (1, 0, 0, 0))
+    (hws : c.formP Gram.Ews (1, 0, 0, 0) (0, 1, 0, 0) (0, 0, 1, 0) + 1 / (2 * (1 - c.q)) * Gram.Ews.ip (0, 0, 1, 0) (0, 0, 1, 0) =
+      c.g1 * Gram.Ews.ip c.m1 c.m1 + c.g2 * Gram.Ews.ip c.m2 c.m2 + c.e3 * Gram.Ews.ip (1, 0, 0, 0) (1, 0, 0, 0))
+    (hwp : c.formP Gram.Ewp (1, 0, 0, 0) (0, 1, 0, 0) (0, 0, 1, 0) + 1 / (2 * (1 - c.q)) * Gram.Ewp.ip (0, 0, 1, 0) (0, 0, 1, 0) =
+      c.g1 * Gram.Ewp.ip c.m1 c.m1 + c.g2 * Gram.Ewp.ip c.m2 c.m2 + c.e3 * Gram.Ewp.ip (1, 0, 0, 0) (1, 0, 0, 0))
+    (hss : c.formP Gram.Ess (1, 0, 0, 0) (0, 1, 0, 0) (0, 0, 1, 0) + 1 / (2 * (1 - c.q)) * Gram.Ess.ip (0, 0, 1, 0) (0, 0, 1, 0) =
+      c.g1 * Gram.Ess.ip c.m1 c.m1 + c.g2 * Gram.Ess.ip c.m2 c.m2 + c.e3 * Gram.Ess.ip (1, 0, 0, 0) (1, 0, 0, 0))
+    (hsp : c.formP Gram.Esp (1, 0, 0, 0) (0, 1, 0, 0) (0, 0, 1, 0) + 1 / (2 * (1 - c.q)) * Gram.Esp.ip (0, 0, 1, 0) (0, 0, 1, 0) =
+      c.g1 * Gram.Esp.ip c.m1 c.m1 + c.g2 * Gram.Esp.ip c.m2 c.m2 + c.e3 * Gram.Esp.ip (1, 0, 0, 0) (1, 0, 0, 0))
+    (hpp : c.formP Gram.Epp (1, 0, 0, 0) (0, 1, 0, 0) (0, 0, 1, 0) + 1 / (2 * (1 - c.q)) * Gram.Epp.ip (0, 0, 1, 0) (0, 0, 1, 0) =
+      c.g1 * Gram.Epp.ip c.m1 c.m1 + c.g2 * Gram.Epp.ip c.m2 c.m2 + c.e3 * Gram.Epp.ip (1, 0, 0, 0) (1, 0, 0, 0))
+    (G : Gram) : c.formP G (1, 0, 0, 0) (0, 1, 0, 0) (0, 0, 1, 0) + 1 / (2 * (1 - c.q)) * G.ip (0, 0, 1, 0) (0, 0, 1, 0) =
+      c.g1 * G.ip c.m1 c.m1 + c.g2 * G.ip c.m2 c.m2 + c.e3 * G.ip (1, 0, 0, 0) (1, 0, 0, 0) := by
+  simp only [Cert.formP, Gram.ip, Gram.Euu, Gram.Euw, Gram.Eus, Gram.Eup, Gram.Eww, Gram.Ews, Gram.Ewp, Gram.Ess, Gram.Esp, Gram.Epp] at *
+  linear_combination G.uu * huu + G.uw * huw + G.us * hus + G.up * hup + G.ww * hww + G.ws * hws + G.wp * hwp + G.ss * hss + G.sp * hsp + G.pp * hpp
+
 /-- The quadratic form of `P` at three vectors. -/
 noncomputable def Cert.formV (c : Cert) (a b s : E) : ℝ :=
   c.P11 * ⟪a, a⟫ + 2 * c.P12 * ⟪a, b⟫ + 2 * c.P13 * ⟪a, s⟫ + c.P22 * ⟪b, b⟫ + 2 * c.P23 * ⟪b, s⟫ +

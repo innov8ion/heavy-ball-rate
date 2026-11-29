@@ -2,20 +2,25 @@
 version: "v0.4"
 
 project:
-  name: "The rate of heavy-ball momentum at four condition numbers"
+  name: "The rate of heavy-ball momentum for every condition number κ ≥ 400"
   description: >-
-    A Lean 4 proof of the four exact rates of Section 8.1 and Appendix C of Hernanz
-    (arXiv:2611.12310) for Polyak's heavy-ball method on L-smooth μ-strongly convex functions. At
-    the condition numbers κ = L/μ = 100, 400, 1000 and 10000, explicit rational tunings of the
-    step size and the momentum have the rates 1 − c/κ with c = 5.032, 6.173, 6.734 and 7.548, on
-    every function of the class, in every real Hilbert space and from every pair of initial
-    points, with explicit constants; and each rate is attained on a quadratic of the class. For
-    comparison, the classical exact rate (κ − 1)/(κ + 1) of gradient descent on the same class is
-    proved with the same definitions, with the fact that no step size does better. The
-    proof is the paper's Lyapunov argument. The three inequalities it needs for smooth strongly
-    convex functions are proved from Mathlib's definitions; the step from a Lyapunov certificate
-    to a rate is proved once for any certificate; and the four certificates are checked by exact
-    rational arithmetic in Lean.
+    A Lean 4 proof of Theorem B of Hernanz (arXiv:2611.12310) and of the four exact rates of its
+    Section 8.1 and Appendix C, for Polyak's heavy-ball method on L-smooth μ-strongly convex
+    functions. Theorem B: for every condition number κ = L/μ ≥ 400, with s = κ^(-1/2),
+    C = 8 − 64 s and r = 1 − C s², the tuning β = r (r − 4 s), γ = C s (4 + C s)/L has the rate
+    r = 1 − (8 − 64/√κ)/κ on every function of the class, in every real Hilbert space and from
+    every pair of initial points, with the constant κ; the rate is attained on a quadratic of the
+    class, by a geometric sequence and also from rest; and it is smaller than the best rate of
+    gradient descent. At κ = 100, 400, 1000 and 10000, explicit rational tunings have the rates
+    1 − c/κ with c = 5.032, 6.173, 6.734 and 7.548, with explicit constants, and each is attained
+    on a quadratic of the class. For comparison, the classical exact rate (κ − 1)/(κ + 1) of
+    gradient descent on the same class is proved with the same definitions, with the fact that no
+    step size does better. The proof is the paper's Lyapunov argument. The three inequalities it
+    needs for smooth strongly convex functions are proved from Mathlib's definitions; the step
+    from a Lyapunov certificate to a rate is proved once for any certificate; the certificate of
+    Theorem B consists of rational functions of s, and every polynomial that has to be positive
+    for 0 < s ≤ 1/20 is written as a combination with non-negative coefficients of products of
+    powers of s and of 1 − 20 s.
   authors:
     - "David I. Goldstick"
   license: "Apache-2.0"
@@ -35,12 +40,15 @@ sources:
     location: "https://arxiv.org/abs/2611.12310"
     relationship: "formalizes"
     note: >-
-      Section 8.1 and Appendix C (Table 4): the exact certificates at κ = 100, 400, 1000 and 10000,
-      with the Lyapunov argument of Section 6; version v1. The paper says its proofs are not
-      formalized in a proof assistant and rely on SymPy for exact computations. The tunings, the
-      rates and the entries P22, P23, P33 of each Lyapunov matrix are taken from Table 4; the other
-      entries and the decompositions into squares were recomputed from the paper's description, and
-      the author's code was not used. Theorems A and B and the corollaries are not included.
+      Theorem B, with the Lyapunov argument of Section 6 and the certificate of Appendix A, and
+      Section 8.1 and Appendix C (Table 4): the exact certificates at κ = 100, 400, 1000 and 10000;
+      version v1. The paper says its proofs are not formalized in a proof assistant and rely on
+      SymPy for exact computations, among them Sturm sequences for the positivity of six minors.
+      For Theorem B the tuning (4) and the matrix P of Appendix A are the paper's; for the fixed κ
+      the tunings, the rates and the entries P22, P23, P33 are taken from Table 4. The dissipation
+      matrices and the decompositions into squares were recomputed from the paper's description,
+      and the author's code was not used. Theorem A, Corollaries 1 and 2 and the exact range of
+      Section 6.5 are not included.
     license: "CC BY 4.0"
     author_endorsement: "not-contacted"
   - title: "Some methods of speeding up the convergence of iteration methods"
@@ -56,12 +64,15 @@ sources:
 
 status:
   scope: >-
-    Proves, for each of the four condition numbers, that the stated tuning has the stated rate on
-    the whole class, with an explicit constant, and that the rate is attained on a quadratic of
-    the class. Does not prove that these tunings are optimal at their condition numbers, nor the
-    paper's Theorem A (the lower bound 1 − 8/κ for every tuning) or Theorem B (the rate
-    1 − (8 − 64/√κ)/κ for every κ ≥ 400). Also proves the classical exact rate of gradient
-    descent on the class, for comparison.
+    Proves Theorem B for every κ ≥ 400: the stated tuning has the stated rate on the whole class,
+    with the constant κ; the rate is attained on a quadratic of the class, by a geometric sequence
+    and from rest; and the rate is smaller than (κ − 1)/(κ + 1). Proves, for each of the four
+    fixed condition numbers, that the stated tuning has the stated rate on the whole class, with
+    an explicit constant, and that the rate is attained on a quadratic of the class. Proves the
+    classical exact rate of gradient descent on the class, for comparison. Does not prove that
+    any of these tunings is optimal at its condition number, nor the paper's Theorem A (the lower
+    bound 1 − 8/κ for every tuning, in dimension two or more), nor Corollaries 1 and 2, nor that
+    the certificate of Theorem B works down to κ ≈ 357.29 (Section 6.5).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -73,11 +84,12 @@ automation:
       framework: "Claude Code"
       tool_setup: >-
         The agent wrote the definitions of the function class and of the method, the proofs of the
-        three inequalities, the general theorem from a certificate to a rate, the Python program
-        that recomputes the certificates and generates their Lean module, the sharpness examples
-        and the statements, compiling locally and iterating on errors.
+        three inequalities, the general theorem from a certificate to a rate, the Python programs
+        that recompute the certificates, find the positivity certificates of the polynomials and
+        generate the Lean modules, the sharpness examples and the statements, compiling locally
+        and iterating on errors.
       cost:
-        wall_time: "under an hour"
+        wall_time: "under an hour for the fixed condition numbers, and under an hour for Theorem B"
         spend_usd: "subscription-based"
         hardware: "local machine (Apple M4, 10 cores, 32 GB)"
       prompting_notes: >-
@@ -95,11 +107,16 @@ fidelity:
     the minimiser as a point where g vanishes; the paper works in ℝᵈ for every d. The paper
     normalizes L = 1; here L > 0 is arbitrary and the step size is h / L. The sequence is indexed
     from 0, so x 0 and x 1 are the paper's x₋₁ and x₀. The constants M differ from the paper's:
-    they come from a cruder bound on the initial value of the Lyapunov function. The paper's
+    they come from a cruder bound on the initial value of the Lyapunov function, and for Theorem B
+    the constant is κ, larger than the paper's. In Theorem B, s is a real number with the
+    hypothesis s = √(μ/L), and κ ≥ 400 is stated as 400 μ ≤ L. The paper's
     statement that the rate of the tuning equals r is split into the upper bound and an explicit
-    sequence on a quadratic with ‖x (t + 1)‖ = rᵗ ‖x 1‖. The positivity of the matrices of the
+    sequence on a quadratic with ‖x (t + 1)‖ = rᵗ ‖x 1‖; for Theorem B there is also a sequence
+    started at rest, x 1 = x 0, with ‖x t‖ ≥ rᵗ ‖x 0‖. The positivity of the matrices of the
     certificate is proved by explicit decompositions into squares, in place of the paper's leading
-    principal minors.
+    principal minors, and for Theorem B the positivity of polynomials on (0, 1/20] is proved by
+    writing them with non-negative coefficients in powers of s and 1 − 20 s, in place of the
+    paper's Sturm sequences.
 
 review:
   status: "self-assessed"
@@ -109,12 +126,19 @@ review:
     No independent human review yet. Before the formalization, a separately written Python program
     derived the dissipation matrix from the paper's description and confirmed in exact rational
     arithmetic, at each of the four condition numbers, that it has the stated null vector and that
-    the two matrices of the certificate are positive definite. The sharpness theorems show that the
+    the two matrices of the certificate are positive definite; and, for Theorem B, that the null
+    vector identity holds identically in s and that no minor has a root in [0, 1/20], by Sturm
+    sequences. The sharpness theorems show that the
     class and the hypotheses of the rate theorems are not vacuous.
 
 alignment:
   namespace: "HeavyBall"
   statements:
+    - {source: "arXiv:2611.12310, Theorem B, the rate", lean: "HeavyBall.heavyBall_rate_of_le", module: "HeavyBall.TheoremB", status: "proved", note: "For every κ ≥ 400, with the constant κ."}
+    - {source: "arXiv:2611.12310, Theorem B, the rate is attained on (μ/2)‖x‖²", lean: "HeavyBall.heavyBall_rate_of_le_sharp", module: "HeavyBall.TheoremB", status: "proved", note: "A geometric sequence with ‖x (t + 1)‖ = rᵗ ‖x 1‖."}
+    - {source: "arXiv:2611.12310, Theorem B, attained already from rest", lean: "HeavyBall.heavyBall_rate_of_le_sharp_rest", module: "HeavyBall.TheoremB", status: "proved", note: "A sequence with x 1 = x 0 and ‖x t‖ ≥ rᵗ ‖x 0‖."}
+    - {source: "arXiv:2611.12310, Section 3.1 and Corollary 1, comparison with gradient descent", lean: "HeavyBall.rate_lt_gradientDescent", module: "HeavyBall.TheoremB", status: "proved", note: "The rate of Theorem B is below (L − μ)/(L + μ). Corollary 1 itself is not proved."}
+    - {source: "arXiv:2611.12310, Proposition 1 and Section 6.4, the certificate", lean: "HeavyBall.TheoremB.cert_valid", module: "HeavyBall.CertB", status: "proved", note: "Valid for 0 < s ≤ 1/20; not among the Challenge statements."}
     - {source: "arXiv:2611.12310, Section 8.1 and Table 4, κ = 100", lean: "HeavyBall.heavyBall_rate_100", module: "HeavyBall.Main", status: "proved", note: "Rate 1 − 5.032/κ, constant 21."}
     - {source: "arXiv:2611.12310, Section 8.1 and Table 4, κ = 400", lean: "HeavyBall.heavyBall_rate_400", module: "HeavyBall.Main", status: "proved", note: "Rate 1 − 6.173/κ, constant 40."}
     - {source: "arXiv:2611.12310, Section 8.1 and Table 4, κ = 1000", lean: "HeavyBall.heavyBall_rate_1000", module: "HeavyBall.Main", status: "proved", note: "Rate 1 − 6.734/κ, constant 64."}

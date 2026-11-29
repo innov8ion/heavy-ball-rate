@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this formalization, please cite it as below."
-title: "Lean 4 Verification of Hernanz's Heavy-Ball Momentum Rates at Four Condition Numbers"
+title: "Lean 4 Verification of Hernanz's Achievability Theorem for the Rate of Heavy-Ball Momentum"
 type: software
 authors:
   - family-names: "Goldstick"
