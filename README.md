@@ -148,6 +148,10 @@ python3 gen/emit.py HeavyBall
 python3 gen/emit_b.py HeavyBall
 ```
 
+## How to cite
+
+Goldstick, D. I. (2026). *Lean 4 Verification of Hernanz's Achievability Theorem for the Rate of Heavy-Ball Momentum*. Zenodo. https://doi.org/10.5281/zenodo.24658667 (all versions; v1.0.0 is https://doi.org/10.5281/zenodo.24658668). See also [`CITATION.cff`](CITATION.cff).
+
 ## Credits and AI use
 
 - **Results:** Marcos Hernanz (arXiv:2611.12310, CC BY 4.0).
