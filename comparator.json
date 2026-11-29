@@ -9,7 +9,9 @@
     "HeavyBall.heavyBall_rate_1000",
     "HeavyBall.heavyBall_rate_1000_sharp",
     "HeavyBall.heavyBall_rate_10000",
-    "HeavyBall.heavyBall_rate_10000_sharp"
+    "HeavyBall.heavyBall_rate_10000_sharp",
+    "HeavyBall.gradientDescent_rate",
+    "HeavyBall.gradientDescent_rate_sharp"
   ],
   "permitted_axioms": [
     "propext",

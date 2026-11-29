@@ -1,6 +1,7 @@
 module
 
 public import HeavyBall.Certs
+public import HeavyBall.GradientDescent
 
 /-!
 # The rate of heavy-ball at four condition numbers
@@ -28,24 +29,6 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteS
 
 /-! ### Quadratics -/
 
-/-- The quadratic `(μ/2) ‖x‖²` is `μ`-strongly convex and `L`-smooth for `0 ≤ μ ≤ L`. -/
-theorem isSmoothStronglyConvex_quadratic {μ L : ℝ} (hμ : 0 ≤ μ) (hμL : μ ≤ L) :
-    IsSmoothStronglyConvex μ L (fun x : E => μ / 2 * ‖x‖ ^ 2) (fun x : E => μ • x) where
-  hasGradientAt x := by
-    rw [hasGradientAt_iff_hasFDerivAt]
-    have h := ((hasStrictFDerivAt_norm_sq x).hasFDerivAt).const_mul (μ / 2)
-    convert h using 1
-    ext y
-    simp only [InnerProductSpace.toDual_apply_apply, inner_smul_left, smul_apply,
-      innerSL_apply_apply, smul_eq_mul, nsmul_eq_mul, RCLike.conj_to_real, Nat.cast_ofNat]
-    ring
-  strongConvexOn := by
-    rw [strongConvexOn_iff_convex]
-    simpa using convexOn_const (0 : ℝ) (convex_univ (𝕜 := ℝ) (E := E))
-  lipschitz x y := by
-    rw [← smul_sub, norm_smul, Real.norm_eq_abs, abs_of_nonneg hμ]
-    exact mul_le_mul_of_nonneg_right hμL (norm_nonneg _)
-
 omit [CompleteSpace E] in
 /-- On the quadratic `(μ/2) ‖x‖²`, a root `r` of `z² - (1 + β - γ μ) z + β` gives the heavy-ball
 sequence `x t = rᵗ v`. -/
@@ -69,7 +52,7 @@ theorem exists_geometric [Nontrivial E] {γ β μ L r : ℝ} (hμ : 0 ≤ μ) (h
       IsHeavyBall γ β g x ∧ x 1 ≠ 0 ∧ ∀ t, ‖x (t + 1) - 0‖ = r ^ t * ‖x 1 - 0‖ := by
   obtain ⟨v, hv⟩ := exists_ne (0 : E)
   refine ⟨fun x => μ / 2 * ‖x‖ ^ 2, fun x => μ • x, fun t => r ^ t • v,
-    isSmoothStronglyConvex_quadratic hμ hμL, smul_zero μ, isHeavyBall_geometric hr v, ?_, ?_⟩
+    isSmoothStronglyConvex_quadratic hμ le_rfl hμL, smul_zero μ, isHeavyBall_geometric hr v, ?_, ?_⟩
   · simpa using ⟨hr0.ne', hv⟩
   · intro t
     simp only [sub_zero, norm_smul, Real.norm_eq_abs, abs_pow, abs_of_pos hr0, pow_one]

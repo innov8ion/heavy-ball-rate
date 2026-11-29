@@ -9,7 +9,9 @@ project:
     the condition numbers κ = L/μ = 100, 400, 1000 and 10000, explicit rational tunings of the
     step size and the momentum have the rates 1 − c/κ with c = 5.032, 6.173, 6.734 and 7.548, on
     every function of the class, in every real Hilbert space and from every pair of initial
-    points, with explicit constants; and each rate is attained on a quadratic of the class. The
+    points, with explicit constants; and each rate is attained on a quadratic of the class. For
+    comparison, the classical exact rate (κ − 1)/(κ + 1) of gradient descent on the same class is
+    proved with the same definitions, with the fact that no step size does better. The
     proof is the paper's Lyapunov argument. The three inequalities it needs for smooth strongly
     convex functions are proved from Mathlib's definitions; the step from a Lyapunov certificate
     to a rate is proved once for any certificate; and the four certificates are checked by exact
@@ -57,8 +59,9 @@ status:
     Proves, for each of the four condition numbers, that the stated tuning has the stated rate on
     the whole class, with an explicit constant, and that the rate is attained on a quadratic of
     the class. Does not prove that these tunings are optimal at their condition numbers, nor the
-    paper's Theorem A (the lower bound 1 − 8/κ for every tuning), Theorem B (the rate
-    1 − (8 − 64/√κ)/κ for every κ ≥ 400) or the comparison with gradient descent.
+    paper's Theorem A (the lower bound 1 − 8/κ for every tuning) or Theorem B (the rate
+    1 − (8 − 64/√κ)/κ for every κ ≥ 400). Also proves the classical exact rate of gradient
+    descent on the class, for comparison.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -117,6 +120,7 @@ alignment:
     - {source: "arXiv:2611.12310, Section 8.1 and Table 4, κ = 1000", lean: "HeavyBall.heavyBall_rate_1000", module: "HeavyBall.Main", status: "proved", note: "Rate 1 − 6.734/κ, constant 64."}
     - {source: "arXiv:2611.12310, Section 8.1 and Table 4, κ = 10000", lean: "HeavyBall.heavyBall_rate_10000", module: "HeavyBall.Main", status: "proved", note: "Rate 1 − 7.548/κ, constant 241."}
     - {source: "arXiv:2611.12310, Section 6.1, the rate is attained on quadratics", lean: "HeavyBall.heavyBall_rate_100_sharp", module: "HeavyBall.Main", status: "proved", note: "Also _400_sharp, _1000_sharp and _10000_sharp."}
+    - {source: "arXiv:2611.12310, Section 3.1, the rate of gradient descent (Nesterov, Theorem 2.1.15)", lean: "HeavyBall.gradientDescent_rate", module: "HeavyBall.GradientDescent", status: "proved", note: "Rate (L − μ)/(L + μ) for the step size 2/(L + μ); gradientDescent_rate_sharp shows that no step size does better."}
     - {source: "arXiv:2611.12310, Section 6.2, from the dissipation identity to the rate", lean: "HeavyBall.Cert.Valid.rate", module: "HeavyBall.Certificate", status: "proved", note: "For any valid certificate; not among the Challenge statements."}
 
 acknowledgements: >-

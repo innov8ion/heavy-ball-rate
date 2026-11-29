@@ -8,7 +8,7 @@ Polyak's heavy-ball method,
 
 is the prototype of the momentum methods used to train neural networks. On quadratics it is much faster than gradient descent, but on the class of L-smooth μ-strongly convex functions no choice of (γ, β) reaches that accelerated rate. Hernanz determines how fast it can be: with κ = L/μ, the best rate over all tunings is 1 − c(κ)/κ with c(κ) → 8, against a constant below 2 for gradient descent. At four condition numbers the paper gives explicit rational tunings and proves their rates with a Lyapunov function checked in exact arithmetic by a computer algebra system. Those four results are proved here.
 
-| κ | step size γL | momentum β | rate r | c = κ(1 − r) | gradient descent, 2κ/(κ+1) |
+| κ | step size γL | momentum β | rate r | c = κ(1 − r) | best gradient descent, 2κ/(κ+1) |
 |---:|---|---|---|---:|---:|
 | 100 | 4958407/3125000 | 203195907/312500000 | 11871/12500 | **5.032** | 1.980 |
 | 400 | 133279034566039/123070937500000 | 101480295257/125000000000 | 393827/400000 | **6.173** | 1.995 |
@@ -35,7 +35,22 @@ theorem heavyBall_rate_100_sharp [Nontrivial E] {L : ℝ} (hL : 0 < L) :
       ∀ t, ‖x (t + 1) - 0‖ = (11871 / 12500) ^ t * ‖x 1 - 0‖
 ```
 
-Here `E` is any real Hilbert space, so the statements hold in every dimension, and `x 0`, `x 1` are arbitrary starting points. The first theorem is the rate; the second says that it is attained on a quadratic of the class, so `r` is the exact rate of the tuning. The theorems for κ = 400, 1000 and 10000 have the same form, with the constants 40, 64 and 241 in place of 21.
+```lean
+def IsGradientDescent (γ : ℝ) (g : E → E) (x : ℕ → E) : Prop :=
+  ∀ t, x (t + 1) = x t - γ • g (x t)
+
+theorem gradientDescent_rate {μ L : ℝ} (hμ : 0 < μ) (hμL : μ < L) {f : E → ℝ} {g : E → E}
+    (hf : IsSmoothStronglyConvex μ L f g) {xs : E} (hxs : g xs = 0) {x : ℕ → E}
+    (hx : IsGradientDescent (2 / (L + μ)) g x) (t : ℕ) :
+    ‖x t - xs‖ ≤ ((L - μ) / (L + μ)) ^ t * ‖x 0 - xs‖
+
+theorem gradientDescent_rate_sharp [Nontrivial E] {μ L : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L) (γ : ℝ) :
+    ∃ (f : E → ℝ) (g : E → E) (x : ℕ → E), IsSmoothStronglyConvex μ L f g ∧ g 0 = 0 ∧
+      IsGradientDescent γ g x ∧ x 0 ≠ 0 ∧
+      ∀ t, ((L - μ) / (L + μ)) ^ t * ‖x 0 - 0‖ ≤ ‖x t - 0‖
+```
+
+Here `E` is any real Hilbert space, so the statements hold in every dimension, and `x 0`, `x 1` are arbitrary starting points. The first theorem is the rate; the second says that it is attained on a quadratic of the class, so `r` is the exact rate of the tuning. The theorems for κ = 400, 1000 and 10000 have the same form, with the constants 40, 64 and 241 in place of 21. The last two theorems are the comparison: gradient descent with its best step size has the rate (κ − 1)/(κ + 1), and no step size does better, so its constant is exactly 2κ/(κ + 1). At κ = 100 that rate is 99/101 ≈ 0.9802, against 0.9497 for heavy-ball.
 
 ## What is new, and what is not
 
@@ -44,7 +59,8 @@ Here `E` is any real Hilbert space, so the statements hold in every dimension, a
 - **The certificates were recomputed.** The tunings, the rates and three entries of each Lyapunov matrix are those of the paper's Table 4. The other three entries, the dissipation matrix and the decompositions into squares were derived again from the paper's description (`gen/certificates.py`) and are checked by Lean, so the generator is not trusted.
 - **The analysis is proved from Mathlib's definitions:** the first-order inequality for strongly convex functions, the descent lemma, and the lower bound that convexity and smoothness give together. Nothing about the class is assumed.
 - **The constants `M` are ours.** The paper gives its constant for the tuning of its Theorem B; the constants 21, 40, 64 and 241 here come from a cruder bound on the initial value of the Lyapunov function.
-- **Not included:** the paper's main theorems. Theorem A (no tuning is faster than 1 − 8/κ) and Theorem B (an explicit tuning with rate 1 − (8 − 64/√κ)/κ for every κ ≥ 400) are not formalized, nor is the comparison with gradient descent: the last column of the table is the classical value, not a theorem of this repository.
+- **The comparison with gradient descent is proved too.** It is the classical result (Nesterov, Theorem 2.1.15), stated here with the same definitions: the rate (κ − 1)/(κ + 1) for the step size 2/(L + μ), and a quadratic of the class, for every step size, on which gradient descent is no faster.
+- **Not included:** the paper's main theorems. Theorem A (no tuning is faster than 1 − 8/κ) and Theorem B (an explicit tuning with rate 1 − (8 − 64/√κ)/κ for every κ ≥ 400) are not formalized.
 - **Scope of the conclusions.** Each theorem is about one tuning at one condition number. It does not say that the tuning is the best one at that κ.
 
 ## How the proof works
@@ -55,6 +71,7 @@ Here `E` is any real Hilbert space, so the statements hold in every dimension, a
 4. **From a certificate to a rate** (`Cert.Valid.rate`). `V_{t+1} ≤ r² V_t`, so `e₃ ‖u_t‖² ≤ r^{2t} V_0`, and `V_0` is bounded by the initial distances. This is proved once, for any valid certificate and any Hilbert space.
 5. **The four certificates** (`HeavyBall/Certs.lean`, generated). Each validity proof is a few rational inequalities and two polynomial identities, checked by `norm_num` and `ring`.
 6. **Sharpness** (`HeavyBall/Main.lean`). `r` is a root of `z² − (1 + β − hq) z + β`, so on the quadratic `(μ/2)‖x‖²` the sequence `x_t = rᵗ v` is generated by the method.
+7. **Gradient descent** (`HeavyBall/GradientDescent.lean`). The inequality of step 2, used at a point and at the minimiser in both directions, gives `(L + μ)⟨∇f(x), x − x⋆⟩ ≥ ‖∇f(x)‖² + μL ‖x − x⋆‖²`, and the contraction follows by expanding a square. For the converse, one of the quadratics of curvature μ or L contracts by at least (L − μ)/(L + μ) in absolute value, whatever the step size.
 
 Before the formalization, the certificates were re-derived and checked in exact rational arithmetic by a separate Python program written from the paper's description.
 
@@ -62,13 +79,14 @@ Before the formalization, the certificates were re-derived and checked in exact 
 
 | Path | Contents |
 | --- | --- |
-| `Challenge.lean` | The statements to audit: the two definitions and the eight theorems, Mathlib imports only |
+| `Challenge.lean` | The statements to audit: the three definitions and the ten theorems, Mathlib imports only |
 | `Solution.lean` | Re-exports the proved theorems; `comparator.json` checks them against `Challenge.lean` |
-| `HeavyBall/Defs.lean` | `IsSmoothStronglyConvex`, `IsHeavyBall` |
+| `HeavyBall/Defs.lean` | `IsSmoothStronglyConvex`, `IsHeavyBall`, `IsGradientDescent` |
 | `HeavyBall/Smooth.lean` | The three inequalities for smooth strongly convex functions |
 | `HeavyBall/Certificate.lean` | Certificates, and the theorem that a valid certificate gives a rate |
 | `HeavyBall/Certs.lean` | Generated: the four certificates and their validity |
-| `HeavyBall/Main.lean` | The eight theorems |
+| `HeavyBall/GradientDescent.lean` | The exact rate of gradient descent |
+| `HeavyBall/Main.lean` | The eight theorems on heavy-ball |
 | `gen/certificates.py`, `gen/emit.py` | The generator of `Certs.lean` |
 | `formalization.yaml` | Sources, authorship and AI use, in the [formalization.yaml](https://github.com/mathlib-initiative/formalization.yaml) format |
 | `scripts/`, `.github/` | The [Palomar](https://palomar-registry.org/) template's source, metadata and Comparator checks |
@@ -102,6 +120,7 @@ The formalization was produced with Claude (Anthropic) in Claude Code, using the
 
 - M. Hernanz, *The Optimal Rate Constant of Heavy-Ball Momentum on Smooth Strongly Convex Functions*, arXiv:2611.12310 (2026). https://arxiv.org/abs/2611.12310
 - B. T. Polyak, *Some methods of speeding up the convergence of iteration methods*, USSR Comput. Math. Math. Phys. 4 (1964), no. 5, 1–17.
+- Yu. Nesterov, *Lectures on Convex Optimization*, 2nd ed., Springer, 2018 (Theorem 2.1.15, as cited by Hernanz).
 - B. Goujaud, A. Taylor and A. Dieuleveut, *Provable non-accelerations of the heavy-ball method*, Math. Program. (2025), online first. https://doi.org/10.1007/s10107-025-02269-2
 - A. B. Taylor, J. M. Hendrickx and F. Glineur, *Smooth strongly convex interpolation and exact worst-case performance of first-order methods*, Math. Program. 161 (2017), no. 1–2, 307–345.
 

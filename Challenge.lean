@@ -15,8 +15,11 @@ Section 8.1 and Appendix C of that paper give explicit rational tunings `(γ, β
 `κ = 100, 400, 1000, 10000` and prove, with a Lyapunov function verified in exact arithmetic, that
 they have the rates `1 - c/κ` with `c = 5.032, 6.173, 6.734, 7.548` on the whole class, in every
 dimension. The statements below are these four rates, with explicit constants, for every real
-Hilbert space, and the fact that each rate is attained on a quadratic of the class. Gradient
-descent has the constant `2κ/(κ + 1) < 2`.
+Hilbert space, and the fact that each rate is attained on a quadratic of the class.
+
+For comparison, the last two statements are the classical exact rate of gradient descent on the
+same class: `(κ - 1)/(κ + 1) = 1 - (2κ/(κ + 1))/κ` with the step size `2/(L + μ)`, and no better
+with any step size. So the constant of gradient descent is `2κ/(κ + 1) < 2`.
 
 The definitions below are those of `HeavyBall.Defs`, restated verbatim.
 -/
@@ -39,6 +42,10 @@ structure IsSmoothStronglyConvex (μ L : ℝ) (f : E → ℝ) (g : E → E) : Pr
 /-- The heavy-ball method with step size `γ` and momentum `β`, for the gradient `g`. -/
 def IsHeavyBall (γ β : ℝ) (g : E → E) (x : ℕ → E) : Prop :=
   ∀ t, x (t + 2) = x (t + 1) - γ • g (x (t + 1)) + β • (x (t + 1) - x t)
+
+/-- Gradient descent with step size `γ`, for the gradient `g`. -/
+def IsGradientDescent (γ : ℝ) (g : E → E) (x : ℕ → E) : Prop :=
+  ∀ t, x (t + 1) = x t - γ • g (x t)
 
 /-- **Heavy-ball at `κ = 100`**: rate `1 - 5.032/κ`, on every `L`-smooth `L/100`-strongly
 convex function. -/
@@ -98,6 +105,22 @@ theorem heavyBall_rate_10000_sharp [Nontrivial E] {L : ℝ} (hL : 0 < L) :
     ∃ (f : E → ℝ) (g : E → E) (x : ℕ → E), IsSmoothStronglyConvex (L / 10000) L f g ∧ g 0 = 0 ∧
       IsHeavyBall (74017896690099 / 249811300000000 / L) (960020029523 / 1000000000000) g x ∧ x 1 ≠ 0 ∧
       ∀ t, ‖x (t + 1) - 0‖ = (2498113 / 2500000) ^ t * ‖x 1 - 0‖ := by
+  sorry
+
+/-- **Gradient descent with the step size `2/(L + μ)` has the rate `(L - μ)/(L + μ)`.** -/
+theorem gradientDescent_rate {μ L : ℝ} (hμ : 0 < μ) (hμL : μ < L) {f : E → ℝ} {g : E → E}
+    (hf : IsSmoothStronglyConvex μ L f g) {xs : E} (hxs : g xs = 0) {x : ℕ → E}
+    (hx : IsGradientDescent (2 / (L + μ)) g x) (t : ℕ) :
+    ‖x t - xs‖ ≤ ((L - μ) / (L + μ)) ^ t * ‖x 0 - xs‖ := by
+  sorry
+
+/-- **No step size gives gradient descent a better rate than `(L - μ)/(L + μ)`**: for every `γ`
+there are a quadratic of the class and a sequence of gradient descent, from a non-zero starting
+point, whose distance to the minimiser decays no faster. -/
+theorem gradientDescent_rate_sharp [Nontrivial E] {μ L : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L) (γ : ℝ) :
+    ∃ (f : E → ℝ) (g : E → E) (x : ℕ → E), IsSmoothStronglyConvex μ L f g ∧ g 0 = 0 ∧
+      IsGradientDescent γ g x ∧ x 0 ≠ 0 ∧
+      ∀ t, ((L - μ) / (L + μ)) ^ t * ‖x 0 - 0‖ ≤ ‖x t - 0‖ := by
   sorry
 
 end HeavyBall
