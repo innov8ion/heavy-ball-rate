@@ -1,0 +1,124 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "The rate of heavy-ball momentum at four condition numbers"
+  description: >-
+    A Lean 4 proof of the four exact rates of Section 8.1 and Appendix C of Hernanz
+    (arXiv:2611.12310) for Polyak's heavy-ball method on L-smooth μ-strongly convex functions. At
+    the condition numbers κ = L/μ = 100, 400, 1000 and 10000, explicit rational tunings of the
+    step size and the momentum have the rates 1 − c/κ with c = 5.032, 6.173, 6.734 and 7.548, on
+    every function of the class, in every real Hilbert space and from every pair of initial
+    points, with explicit constants; and each rate is attained on a quadratic of the class. The
+    proof is the paper's Lyapunov argument. The three inequalities it needs for smooth strongly
+    convex functions are proved from Mathlib's definitions; the step from a Lyapunov certificate
+    to a rate is proved once for any certificate; and the four certificates are checked by exact
+    rational arithmetic in Lean.
+  authors:
+    - "David I. Goldstick"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "David I. Goldstick"
+
+classification:
+  arxiv: ["math.OC", "cs.LG"]
+  msc2020: ["90C25", "65K05", "68W40"]
+
+sources:
+  - title: "The Optimal Rate Constant of Heavy-Ball Momentum on Smooth Strongly Convex Functions"
+    authors:
+      - "Marcos Hernanz"
+    id: "arXiv:2611.12310"
+    type: "preprint"
+    location: "https://arxiv.org/abs/2611.12310"
+    relationship: "formalizes"
+    note: >-
+      Section 8.1 and Appendix C (Table 4): the exact certificates at κ = 100, 400, 1000 and 10000,
+      with the Lyapunov argument of Section 6; version v1. The paper says its proofs are not
+      formalized in a proof assistant and rely on SymPy for exact computations. The tunings, the
+      rates and the entries P22, P23, P33 of each Lyapunov matrix are taken from Table 4; the other
+      entries and the decompositions into squares were recomputed from the paper's description, and
+      the author's code was not used. Theorems A and B and the corollaries are not included.
+    license: "CC BY 4.0"
+    author_endorsement: "not-contacted"
+  - title: "Some methods of speeding up the convergence of iteration methods"
+    authors:
+      - "B. T. Polyak"
+    id: "doi:10.1016/0041-5553(64)90137-5"
+    type: "article"
+    location: "USSR Comput. Math. Math. Phys. 4 (1964), no. 5, 1–17"
+    relationship: "background"
+    note: "The heavy-ball method, as cited by Hernanz. Not consulted directly."
+    license: "unknown"
+    author_endorsement: "n/a"
+
+status:
+  scope: >-
+    Proves, for each of the four condition numbers, that the stated tuning has the stated rate on
+    the whole class, with an explicit constant, and that the rate is attained on a quadratic of
+    the class. Does not prove that these tunings are optimal at their condition numbers, nor the
+    paper's Theorem A (the lower bound 1 − 8/κ for every tuning), Theorem B (the rate
+    1 − (8 − 64/√κ)/κ for every κ ≥ 400) or the comparison with gradient descent.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Fable 5.2"]
+      framework: "Claude Code"
+      tool_setup: >-
+        The agent wrote the definitions of the function class and of the method, the proofs of the
+        three inequalities, the general theorem from a certificate to a rate, the Python program
+        that recomputes the certificates and generates their Lean module, the sharpness examples
+        and the statements, compiling locally and iterating on errors.
+      cost:
+        wall_time: "under an hour"
+        spend_usd: "subscription-based"
+        hardware: "local machine (Apple M4, 10 cores, 32 GB)"
+      prompting_notes: >-
+        Directed by David I. Goldstick, who chose the target from a scan of recent arXiv listings
+        for results in optimization and machine learning without a formal proof.
+  spend_usd: "subscription-based"
+  notes: >-
+    The formalization was produced by an AI coding agent under the direction of David I.
+    Goldstick, who is responsible for it. The results are Hernanz's. The numbers computed by the
+    generator are not trusted: Lean checks every identity and inequality that uses them.
+
+fidelity:
+  divergences: >-
+    The class is stated for a real Hilbert space, with the gradient as an explicit function g and
+    the minimiser as a point where g vanishes; the paper works in ℝᵈ for every d. The paper
+    normalizes L = 1; here L > 0 is arbitrary and the step size is h / L. The sequence is indexed
+    from 0, so x 0 and x 1 are the paper's x₋₁ and x₀. The constants M differ from the paper's:
+    they come from a cruder bound on the initial value of the Lyapunov function. The paper's
+    statement that the rate of the tuning equals r is split into the upper bound and an explicit
+    sequence on a quadratic with ‖x (t + 1)‖ = rᵗ ‖x 1‖. The positivity of the matrices of the
+    certificate is proved by explicit decompositions into squares, in place of the paper's leading
+    principal minors.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "none"
+  notes: >-
+    No independent human review yet. Before the formalization, a separately written Python program
+    derived the dissipation matrix from the paper's description and confirmed in exact rational
+    arithmetic, at each of the four condition numbers, that it has the stated null vector and that
+    the two matrices of the certificate are positive definite. The sharpness theorems show that the
+    class and the hypotheses of the rate theorems are not vacuous.
+
+alignment:
+  namespace: "HeavyBall"
+  statements:
+    - {source: "arXiv:2611.12310, Section 8.1 and Table 4, κ = 100", lean: "HeavyBall.heavyBall_rate_100", module: "HeavyBall.Main", status: "proved", note: "Rate 1 − 5.032/κ, constant 21."}
+    - {source: "arXiv:2611.12310, Section 8.1 and Table 4, κ = 400", lean: "HeavyBall.heavyBall_rate_400", module: "HeavyBall.Main", status: "proved", note: "Rate 1 − 6.173/κ, constant 40."}
+    - {source: "arXiv:2611.12310, Section 8.1 and Table 4, κ = 1000", lean: "HeavyBall.heavyBall_rate_1000", module: "HeavyBall.Main", status: "proved", note: "Rate 1 − 6.734/κ, constant 64."}
+    - {source: "arXiv:2611.12310, Section 8.1 and Table 4, κ = 10000", lean: "HeavyBall.heavyBall_rate_10000", module: "HeavyBall.Main", status: "proved", note: "Rate 1 − 7.548/κ, constant 241."}
+    - {source: "arXiv:2611.12310, Section 6.1, the rate is attained on quadratics", lean: "HeavyBall.heavyBall_rate_100_sharp", module: "HeavyBall.Main", status: "proved", note: "Also _400_sharp, _1000_sharp and _10000_sharp."}
+    - {source: "arXiv:2611.12310, Section 6.2, from the dissipation identity to the rate", lean: "HeavyBall.Cert.Valid.rate", module: "HeavyBall.Certificate", status: "proved", note: "For any valid certificate; not among the Challenge statements."}
+
+acknowledgements: >-
+  Marcos Hernanz for the results and for printing the certificates in exact form; the Mathlib
+  community; Palomar's template and Comparator for the packaging.

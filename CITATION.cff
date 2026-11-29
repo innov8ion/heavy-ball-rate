@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite it as below."
+title: "Lean 4 Verification of Hernanz's Heavy-Ball Momentum Rates at Four Condition Numbers"
+type: software
+authors:
+  - family-names: "Goldstick"
+    given-names: "David I."
+    orcid: "https://orcid.org/0009-0000-3722-2887"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-11-29"
+keywords:
+  - "Lean 4"
+  - "formal verification"
+  - "heavy-ball method"
+  - "momentum"
+  - "convex optimization"
+references:
+  - type: article
+    authors:
+      - family-names: "Hernanz"
+        given-names: "Marcos"
+    title: "The Optimal Rate Constant of Heavy-Ball Momentum on Smooth Strongly Convex Functions"
+    year: 2026
+    url: "https://arxiv.org/abs/2611.12310"
