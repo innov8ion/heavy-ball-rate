@@ -112,7 +112,10 @@ fidelity:
     hypothesis s = √(μ/L), and κ ≥ 400 is stated as 400 μ ≤ L. The paper's
     statement that the rate of the tuning equals r is split into the upper bound and an explicit
     sequence on a quadratic with ‖x (t + 1)‖ = rᵗ ‖x 1‖; for Theorem B there is also a sequence
-    started at rest, x 1 = x 0, with ‖x t‖ ≥ rᵗ ‖x 0‖. The positivity of the matrices of the
+    started at rest, x 1 = x 0, with ‖x t‖ ≥ rᵗ ‖x 0‖. Each statement that a rate is attained names
+    its function, the quadratic (c/2)‖y‖² with the gradient c y and the minimiser 0, and says that
+    it belongs to the class: c = μ for the heavy-ball method (μ = L/κ at the four fixed condition
+    numbers), and some c with μ ≤ c ≤ L, depending on the step size, for gradient descent. The positivity of the matrices of the
     certificate is proved by explicit decompositions into squares, in place of the paper's leading
     principal minors, and for Theorem B the positivity of polynomials on (0, 1/20] is proved by
     writing them with non-negative coefficients in powers of s and 1 − 20 s, in place of the
@@ -135,16 +138,16 @@ alignment:
   namespace: "HeavyBall"
   statements:
     - {source: "arXiv:2611.12310, Theorem B, the rate", lean: "HeavyBall.heavyBall_rate_of_le", module: "HeavyBall.TheoremB", status: "proved", note: "For every κ ≥ 400, with the constant κ."}
-    - {source: "arXiv:2611.12310, Theorem B, the rate is attained on (μ/2)‖x‖²", lean: "HeavyBall.heavyBall_rate_of_le_sharp", module: "HeavyBall.TheoremB", status: "proved", note: "A geometric sequence with ‖x (t + 1)‖ = rᵗ ‖x 1‖."}
-    - {source: "arXiv:2611.12310, Theorem B, attained already from rest", lean: "HeavyBall.heavyBall_rate_of_le_sharp_rest", module: "HeavyBall.TheoremB", status: "proved", note: "A sequence with x 1 = x 0 and ‖x t‖ ≥ rᵗ ‖x 0‖."}
+    - {source: "arXiv:2611.12310, Theorem B, the rate is attained on (μ/2)‖x‖²", lean: "HeavyBall.heavyBall_rate_of_le_sharp", module: "HeavyBall.TheoremB", status: "proved", note: "The statement names the quadratic (μ/2)‖y‖², with gradient μ y, and says it is in the class. A geometric sequence with ‖x (t + 1)‖ = rᵗ ‖x 1‖."}
+    - {source: "arXiv:2611.12310, Theorem B, attained already from rest", lean: "HeavyBall.heavyBall_rate_of_le_sharp_rest", module: "HeavyBall.TheoremB", status: "proved", note: "On the same quadratic (μ/2)‖y‖², named in the statement. A sequence with x 1 = x 0 and ‖x t‖ ≥ rᵗ ‖x 0‖."}
     - {source: "arXiv:2611.12310, Section 3.1 and Corollary 1, comparison with gradient descent", lean: "HeavyBall.rate_lt_gradientDescent", module: "HeavyBall.TheoremB", status: "proved", note: "The rate of Theorem B is below (L − μ)/(L + μ). Corollary 1 itself is not proved."}
     - {source: "arXiv:2611.12310, Proposition 1 and Section 6.4, the certificate", lean: "HeavyBall.TheoremB.cert_valid", module: "HeavyBall.CertB", status: "proved", note: "Valid for 0 < s ≤ 1/20; not among the Challenge statements."}
     - {source: "arXiv:2611.12310, Section 8.1 and Table 4, κ = 100", lean: "HeavyBall.heavyBall_rate_100", module: "HeavyBall.Main", status: "proved", note: "Rate 1 − 5.032/κ, constant 21."}
     - {source: "arXiv:2611.12310, Section 8.1 and Table 4, κ = 400", lean: "HeavyBall.heavyBall_rate_400", module: "HeavyBall.Main", status: "proved", note: "Rate 1 − 6.173/κ, constant 40."}
     - {source: "arXiv:2611.12310, Section 8.1 and Table 4, κ = 1000", lean: "HeavyBall.heavyBall_rate_1000", module: "HeavyBall.Main", status: "proved", note: "Rate 1 − 6.734/κ, constant 64."}
     - {source: "arXiv:2611.12310, Section 8.1 and Table 4, κ = 10000", lean: "HeavyBall.heavyBall_rate_10000", module: "HeavyBall.Main", status: "proved", note: "Rate 1 − 7.548/κ, constant 241."}
-    - {source: "arXiv:2611.12310, Section 6.1, the rate is attained on quadratics", lean: "HeavyBall.heavyBall_rate_100_sharp", module: "HeavyBall.Main", status: "proved", note: "Also _400_sharp, _1000_sharp and _10000_sharp."}
-    - {source: "arXiv:2611.12310, Section 3.1, the rate of gradient descent (Nesterov, Theorem 2.1.15)", lean: "HeavyBall.gradientDescent_rate", module: "HeavyBall.GradientDescent", status: "proved", note: "Rate (L − μ)/(L + μ) for the step size 2/(L + μ); gradientDescent_rate_sharp shows that no step size does better."}
+    - {source: "arXiv:2611.12310, Section 6.1, the rate is attained on quadratics", lean: "HeavyBall.heavyBall_rate_100_sharp", module: "HeavyBall.Main", status: "proved", note: "Each statement names the quadratic (μ/2)‖y‖² with μ = L/κ and says it is in the class. Also _400_sharp, _1000_sharp and _10000_sharp."}
+    - {source: "arXiv:2611.12310, Section 3.1, the rate of gradient descent (Nesterov, Theorem 2.1.15)", lean: "HeavyBall.gradientDescent_rate", module: "HeavyBall.GradientDescent", status: "proved", note: "Rate (L − μ)/(L + μ) for the step size 2/(L + μ); gradientDescent_rate_sharp shows that no step size does better: for every step size it gives a quadratic (c/2)‖y‖² with μ ≤ c ≤ L, named in the statement, on which the method is no faster."}
     - {source: "arXiv:2611.12310, Section 6.2, from the dissipation identity to the rate", lean: "HeavyBall.Cert.Valid.rate", module: "HeavyBall.Certificate", status: "proved", note: "For any valid certificate; not among the Challenge statements."}
 
 acknowledgements: >-

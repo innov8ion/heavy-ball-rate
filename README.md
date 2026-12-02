@@ -25,9 +25,11 @@ theorem heavyBall_rate_of_le {μ L s : ℝ} (hμ : 0 < μ) (hκ : 400 * μ ≤ L
 
 theorem heavyBall_rate_of_le_sharp_rest [Nontrivial E] {μ L s : ℝ} (hμ : 0 < μ)
     (hκ : 400 * μ ≤ L) (hs : s = √(μ / L)) :
-    ∃ (f : E → ℝ) (g : E → E) (x : ℕ → E), IsSmoothStronglyConvex μ L f g ∧ g 0 = 0 ∧
+    ∃ x : ℕ → E,
+      IsSmoothStronglyConvex μ L (fun y : E => μ / 2 * ‖y‖ ^ 2) (fun y : E => μ • y) ∧
       IsHeavyBall ((8 - 64 * s) * s * (4 + (8 - 64 * s) * s) / L)
-        ((1 - (8 - 64 * s) * s ^ 2) * (1 - (8 - 64 * s) * s ^ 2 - 4 * s)) g x ∧
+        ((1 - (8 - 64 * s) * s ^ 2) * (1 - (8 - 64 * s) * s ^ 2 - 4 * s))
+        (fun y : E => μ • y) x ∧
       x 1 = x 0 ∧ x 0 ≠ 0 ∧
       ∀ t, (1 - (8 - 64 * s) * s ^ 2) ^ t * ‖x 0 - 0‖ ≤ ‖x t - 0‖
 
@@ -35,7 +37,7 @@ theorem rate_lt_gradientDescent {μ L s : ℝ} (hμ : 0 < μ) (hκ : 400 * μ �
     (hs : s = √(μ / L)) : 1 - (8 - 64 * s) * s ^ 2 < (L - μ) / (L + μ)
 ```
 
-The first theorem is the rate, with the constant κ. The second says that it is attained from rest (`heavyBall_rate_of_le_sharp` gives a sequence with exactly ‖x(t+1)‖ = rᵗ‖x(1)‖). The third says that this rate beats the best rate of gradient descent, (κ − 1)/(κ + 1), which is proved below to be exact.
+The first theorem is the rate, with the constant κ. The second says that it is attained from rest, and names the function on which it is: the quadratic (μ/2)‖y‖², with gradient μy and minimiser 0, which the statement says belongs to the class (`heavyBall_rate_of_le_sharp` gives, on the same quadratic, a sequence with exactly ‖x(t+1)‖ = rᵗ‖x(1)‖). The third says that this rate beats the best rate of gradient descent, (κ − 1)/(κ + 1), which is proved below to be exact.
 
 At four condition numbers the paper also gives explicit rational tunings, each with its own certificate; at κ = 400, 1000 and 10000 their rates are better than Theorem B's. Those four results are proved here too.
 
@@ -63,8 +65,10 @@ theorem heavyBall_rate_100 {L : ℝ} (hL : 0 < L) {f : E → ℝ} {g : E → E}
     ‖x (t + 1) - xs‖ ≤ 21 * (11871 / 12500) ^ t * (‖x 1 - xs‖ + ‖x 0 - xs‖)
 
 theorem heavyBall_rate_100_sharp [Nontrivial E] {L : ℝ} (hL : 0 < L) :
-    ∃ (f : E → ℝ) (g : E → E) (x : ℕ → E), IsSmoothStronglyConvex (L / 100) L f g ∧ g 0 = 0 ∧
-      IsHeavyBall (4958407 / 3125000 / L) (203195907 / 312500000) g x ∧ x 1 ≠ 0 ∧
+    ∃ x : ℕ → E,
+      IsSmoothStronglyConvex (L / 100) L (fun y : E => L / 100 / 2 * ‖y‖ ^ 2) (fun y : E => (L / 100) • y) ∧
+      IsHeavyBall (4958407 / 3125000 / L) (203195907 / 312500000)
+        (fun y : E => (L / 100) • y) x ∧ x 1 ≠ 0 ∧
       ∀ t, ‖x (t + 1) - 0‖ = (11871 / 12500) ^ t * ‖x 1 - 0‖
 ```
 
@@ -78,12 +82,13 @@ theorem gradientDescent_rate {μ L : ℝ} (hμ : 0 < μ) (hμL : μ < L) {f : E 
     ‖x t - xs‖ ≤ ((L - μ) / (L + μ)) ^ t * ‖x 0 - xs‖
 
 theorem gradientDescent_rate_sharp [Nontrivial E] {μ L : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L) (γ : ℝ) :
-    ∃ (f : E → ℝ) (g : E → E) (x : ℕ → E), IsSmoothStronglyConvex μ L f g ∧ g 0 = 0 ∧
-      IsGradientDescent γ g x ∧ x 0 ≠ 0 ∧
+    ∃ (c : ℝ) (x : ℕ → E), μ ≤ c ∧ c ≤ L ∧
+      IsSmoothStronglyConvex μ L (fun y : E => c / 2 * ‖y‖ ^ 2) (fun y : E => c • y) ∧
+      IsGradientDescent γ (fun y : E => c • y) x ∧ x 0 ≠ 0 ∧
       ∀ t, ((L - μ) / (L + μ)) ^ t * ‖x 0 - 0‖ ≤ ‖x t - 0‖
 ```
 
-Here `E` is any real Hilbert space, so the statements hold in every dimension, and `x 0`, `x 1` are arbitrary starting points. The first theorem is the rate; the second says that it is attained on a quadratic of the class, so `r` is the exact rate of the tuning. The theorems for κ = 400, 1000 and 10000 have the same form, with the constants 40, 64 and 241 in place of 21. The last two theorems are the comparison: gradient descent with its best step size has the rate (κ − 1)/(κ + 1), and no step size does better, so its constant is exactly 2κ/(κ + 1). At κ = 100 that rate is 99/101 ≈ 0.9802, against 0.9497 for heavy-ball.
+Here `E` is any real Hilbert space, so the statements hold in every dimension, and `x 0`, `x 1` are arbitrary starting points. The first theorem is the rate; the second says that it is attained on the quadratic (μ/2)‖y‖² with μ = L/100, which belongs to the class, so `r` is the exact rate of the tuning. The theorems for κ = 400, 1000 and 10000 have the same form, with the constants 40, 64 and 241 in place of 21. The last two theorems are the comparison: gradient descent with its best step size has the rate (κ − 1)/(κ + 1), and no step size does better: for every step size there is a quadratic (c/2)‖y‖² with μ ≤ c ≤ L on which it is no faster. So its constant is exactly 2κ/(κ + 1). At κ = 100 that rate is 99/101 ≈ 0.9802, against 0.9497 for heavy-ball.
 
 ## What is new, and what is not
 
