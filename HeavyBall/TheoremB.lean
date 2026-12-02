@@ -80,12 +80,15 @@ theorem heavyBall_rate_of_le {μ L s : ℝ} (hμ : 0 < μ) (hκ : 400 * μ ≤ L
   rw [e]
   exact h
 
-/-- The rate of Theorem B is attained on a quadratic of the class, by a geometric sequence. -/
+/-- The rate of Theorem B is attained on the quadratic `(μ/2) ‖y‖²`, which belongs to the class,
+by a geometric sequence. The minimiser is `0`. -/
 theorem heavyBall_rate_of_le_sharp [Nontrivial E] {μ L s : ℝ} (hμ : 0 < μ) (hκ : 400 * μ ≤ L)
     (hs : s = √(μ / L)) :
-    ∃ (f : E → ℝ) (g : E → E) (x : ℕ → E), IsSmoothStronglyConvex μ L f g ∧ g 0 = 0 ∧
+    ∃ x : ℕ → E,
+      IsSmoothStronglyConvex μ L (fun y : E => μ / 2 * ‖y‖ ^ 2) (fun y : E => μ • y) ∧
       IsHeavyBall ((8 - 64 * s) * s * (4 + (8 - 64 * s) * s) / L)
-        ((1 - (8 - 64 * s) * s ^ 2) * (1 - (8 - 64 * s) * s ^ 2 - 4 * s)) g x ∧ x 1 ≠ 0 ∧
+        ((1 - (8 - 64 * s) * s ^ 2) * (1 - (8 - 64 * s) * s ^ 2 - 4 * s))
+        (fun y : E => μ • y) x ∧ x 1 ≠ 0 ∧
       ∀ t, ‖x (t + 1) - 0‖ = (1 - (8 - 64 * s) * s ^ 2) ^ t * ‖x 1 - 0‖ := by
   obtain ⟨hL, hs0, hs1, hμs⟩ := sqrt_facts hμ hκ hs
   have hr0 : 0 < 1 - (8 - 64 * s) * s ^ 2 := by
@@ -121,13 +124,16 @@ theorem isHeavyBall_two_roots {γ β μ r₁ r₂ : ℝ} (h₁ : r₁ ^ 2 - (1 +
   rw [e₁, e₂]
   module
 
-/-- The rate of Theorem B is attained from rest: on a quadratic of the class, the heavy-ball
-sequence with `x 1 = x 0 ≠ 0` has `‖x t - x⋆‖ ≥ rᵗ ‖x 0 - x⋆‖` for every `t`. -/
+/-- The rate of Theorem B is attained from rest: on the quadratic `(μ/2) ‖y‖²`, which belongs to
+the class and has the minimiser `x⋆ = 0`, the heavy-ball sequence with `x 1 = x 0 ≠ 0` has
+`‖x t - x⋆‖ ≥ rᵗ ‖x 0 - x⋆‖` for every `t`. -/
 theorem heavyBall_rate_of_le_sharp_rest [Nontrivial E] {μ L s : ℝ} (hμ : 0 < μ)
     (hκ : 400 * μ ≤ L) (hs : s = √(μ / L)) :
-    ∃ (f : E → ℝ) (g : E → E) (x : ℕ → E), IsSmoothStronglyConvex μ L f g ∧ g 0 = 0 ∧
+    ∃ x : ℕ → E,
+      IsSmoothStronglyConvex μ L (fun y : E => μ / 2 * ‖y‖ ^ 2) (fun y : E => μ • y) ∧
       IsHeavyBall ((8 - 64 * s) * s * (4 + (8 - 64 * s) * s) / L)
-        ((1 - (8 - 64 * s) * s ^ 2) * (1 - (8 - 64 * s) * s ^ 2 - 4 * s)) g x ∧
+        ((1 - (8 - 64 * s) * s ^ 2) * (1 - (8 - 64 * s) * s ^ 2 - 4 * s))
+        (fun y : E => μ • y) x ∧
       x 1 = x 0 ∧ x 0 ≠ 0 ∧
       ∀ t, (1 - (8 - 64 * s) * s ^ 2) ^ t * ‖x 0 - 0‖ ≤ ‖x t - 0‖ := by
   obtain ⟨hL, hs0, hs1, hμs⟩ := sqrt_facts hμ hκ hs
@@ -163,9 +169,8 @@ theorem heavyBall_rate_of_le_sharp_rest [Nontrivial E] {μ L s : ℝ} (hμ : 0 <
     rw [hμs, hr]
     field_simp
     ring
-  refine ⟨fun x => μ / 2 * ‖x‖ ^ 2, fun x => μ • x,
-    fun t => ((1 - b) * r ^ t + b * (r - 4 * s) ^ t) • v,
-    isSmoothStronglyConvex_quadratic hμ.le le_rfl (by linarith), smul_zero μ, ?_, ?_, ?_, ?_⟩
+  refine ⟨fun t => ((1 - b) * r ^ t + b * (r - 4 * s) ^ t) • v,
+    isSmoothStronglyConvex_quadratic hμ.le le_rfl (by linarith), ?_, ?_, ?_, ?_⟩
   · rw [← hr]
     exact isHeavyBall_two_roots hroot₁ hroot₂ (1 - b) b v
   · show ((1 - b) * r ^ 1 + b * (r - 4 * s) ^ 1) • v = ((1 - b) * r ^ 0 + b * (r - 4 * s) ^ 0) • v

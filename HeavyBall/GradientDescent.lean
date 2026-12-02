@@ -125,11 +125,13 @@ theorem isGradientDescent_geometric (γ c : ℝ) (v : E) :
   module
 
 /-- **No step size gives gradient descent a better rate than `(L - μ)/(L + μ)`**: for every `γ`
-there are a quadratic of the class and a sequence of gradient descent, from a non-zero starting
-point, whose distance to the minimiser decays no faster. -/
+there are a quadratic `(c/2) ‖y‖²` with `μ ≤ c ≤ L`, which belongs to the class, and a sequence of
+gradient descent on it, from a non-zero starting point, whose distance to the minimiser `0` decays
+no faster. -/
 theorem gradientDescent_rate_sharp [Nontrivial E] {μ L : ℝ} (hμ : 0 < μ) (hμL : μ ≤ L) (γ : ℝ) :
-    ∃ (f : E → ℝ) (g : E → E) (x : ℕ → E), IsSmoothStronglyConvex μ L f g ∧ g 0 = 0 ∧
-      IsGradientDescent γ g x ∧ x 0 ≠ 0 ∧
+    ∃ (c : ℝ) (x : ℕ → E), μ ≤ c ∧ c ≤ L ∧
+      IsSmoothStronglyConvex μ L (fun y : E => c / 2 * ‖y‖ ^ 2) (fun y : E => c • y) ∧
+      IsGradientDescent γ (fun y : E => c • y) x ∧ x 0 ≠ 0 ∧
       ∀ t, ((L - μ) / (L + μ)) ^ t * ‖x 0 - 0‖ ≤ ‖x t - 0‖ := by
   obtain ⟨v, hv⟩ := exists_ne (0 : E)
   have hs : 0 < L + μ := by linarith
@@ -146,8 +148,8 @@ theorem gradientDescent_rate_sharp [Nontrivial E] {μ L : ℝ} (hμ : 0 < μ) (h
         nlinarith
       exact h2.trans (by rw [abs_sub_comm]; exact le_abs_self _)
   obtain ⟨c, hc1, hc2, hc3⟩ := hcase
-  refine ⟨fun x => c / 2 * ‖x‖ ^ 2, fun x => c • x, fun t => (1 - γ * c) ^ t • v,
-    isSmoothStronglyConvex_quadratic (by linarith) hc1 hc2, smul_zero c,
+  refine ⟨c, fun t => (1 - γ * c) ^ t • v, hc1, hc2,
+    isSmoothStronglyConvex_quadratic (by linarith) hc1 hc2,
     isGradientDescent_geometric γ c v, by simpa using hv, ?_⟩
   intro t
   simp only [sub_zero, norm_smul, Real.norm_eq_abs, abs_pow, pow_zero, abs_one, one_mul]

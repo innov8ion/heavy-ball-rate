@@ -45,14 +45,16 @@ theorem isHeavyBall_geometric {γ β μ r : ℝ} (hr : r ^ 2 - (1 + β - γ * μ
   rw [e]
   module
 
-/-- The rate `r` is attained on the quadratic, from a non-zero starting point. -/
+/-- The rate `r` is attained on the quadratic `(μ/2) ‖y‖²`, from a non-zero starting point. -/
 theorem exists_geometric [Nontrivial E] {γ β μ L r : ℝ} (hμ : 0 ≤ μ) (hμL : μ ≤ L) (hr0 : 0 < r)
     (hr : r ^ 2 - (1 + β - γ * μ) * r + β = 0) :
-    ∃ (f : E → ℝ) (g : E → E) (x : ℕ → E), IsSmoothStronglyConvex μ L f g ∧ g 0 = 0 ∧
-      IsHeavyBall γ β g x ∧ x 1 ≠ 0 ∧ ∀ t, ‖x (t + 1) - 0‖ = r ^ t * ‖x 1 - 0‖ := by
+    ∃ x : ℕ → E,
+      IsSmoothStronglyConvex μ L (fun y : E => μ / 2 * ‖y‖ ^ 2) (fun y : E => μ • y) ∧
+      IsHeavyBall γ β
+        (fun y : E => μ • y) x ∧ x 1 ≠ 0 ∧ ∀ t, ‖x (t + 1) - 0‖ = r ^ t * ‖x 1 - 0‖ := by
   obtain ⟨v, hv⟩ := exists_ne (0 : E)
-  refine ⟨fun x => μ / 2 * ‖x‖ ^ 2, fun x => μ • x, fun t => r ^ t • v,
-    isSmoothStronglyConvex_quadratic hμ le_rfl hμL, smul_zero μ, isHeavyBall_geometric hr v, ?_, ?_⟩
+  refine ⟨fun t => r ^ t • v, isSmoothStronglyConvex_quadratic hμ le_rfl hμL,
+    isHeavyBall_geometric hr v, ?_, ?_⟩
   · simpa using ⟨hr0.ne', hv⟩
   · intro t
     simp only [sub_zero, norm_smul, Real.norm_eq_abs, abs_pow, abs_of_pos hr0, pow_one]
@@ -72,10 +74,13 @@ theorem heavyBall_rate_100 {L : ℝ} (hL : 0 < L) {f : E → ℝ} {g : E → E}
   rw [← e] at hf
   exact cert100_valid.rate hL hf hxs hx t
 
-/-- The rate at `κ = 100` is attained on a quadratic of the class. -/
+/-- The rate at `κ = 100` is attained on the quadratic `(μ/2) ‖y‖²` with `μ = L/100`, which
+belongs to the class. The minimiser is `0`. -/
 theorem heavyBall_rate_100_sharp [Nontrivial E] {L : ℝ} (hL : 0 < L) :
-    ∃ (f : E → ℝ) (g : E → E) (x : ℕ → E), IsSmoothStronglyConvex (L / 100) L f g ∧ g 0 = 0 ∧
-      IsHeavyBall (4958407 / 3125000 / L) (203195907 / 312500000) g x ∧ x 1 ≠ 0 ∧
+    ∃ x : ℕ → E,
+      IsSmoothStronglyConvex (L / 100) L (fun y : E => L / 100 / 2 * ‖y‖ ^ 2) (fun y : E => (L / 100) • y) ∧
+      IsHeavyBall (4958407 / 3125000 / L) (203195907 / 312500000)
+        (fun y : E => (L / 100) • y) x ∧ x 1 ≠ 0 ∧
       ∀ t, ‖x (t + 1) - 0‖ = (11871 / 12500) ^ t * ‖x 1 - 0‖ := by
   refine exists_geometric (by positivity) (by linarith [div_le_self hL.le (by norm_num : (1 : ℝ) ≤ 100)])
     (by norm_num) ?_
@@ -94,10 +99,13 @@ theorem heavyBall_rate_400 {L : ℝ} (hL : 0 < L) {f : E → ℝ} {g : E → E}
   rw [← e] at hf
   exact cert400_valid.rate hL hf hxs hx t
 
-/-- The rate at `κ = 400` is attained on a quadratic of the class. -/
+/-- The rate at `κ = 400` is attained on the quadratic `(μ/2) ‖y‖²` with `μ = L/400`, which
+belongs to the class. The minimiser is `0`. -/
 theorem heavyBall_rate_400_sharp [Nontrivial E] {L : ℝ} (hL : 0 < L) :
-    ∃ (f : E → ℝ) (g : E → E) (x : ℕ → E), IsSmoothStronglyConvex (L / 400) L f g ∧ g 0 = 0 ∧
-      IsHeavyBall (133279034566039 / 123070937500000 / L) (101480295257 / 125000000000) g x ∧ x 1 ≠ 0 ∧
+    ∃ x : ℕ → E,
+      IsSmoothStronglyConvex (L / 400) L (fun y : E => L / 400 / 2 * ‖y‖ ^ 2) (fun y : E => (L / 400) • y) ∧
+      IsHeavyBall (133279034566039 / 123070937500000 / L) (101480295257 / 125000000000)
+        (fun y : E => (L / 400) • y) x ∧ x 1 ≠ 0 ∧
       ∀ t, ‖x (t + 1) - 0‖ = (393827 / 400000) ^ t * ‖x 1 - 0‖ := by
   refine exists_geometric (by positivity) (by linarith [div_le_self hL.le (by norm_num : (1 : ℝ) ≤ 400)])
     (by norm_num) ?_
@@ -116,10 +124,13 @@ theorem heavyBall_rate_1000 {L : ℝ} (hL : 0 < L) {f : E → ℝ} {g : E → E}
   rw [← e] at hf
   exact cert1000_valid.rate hL hf hxs hx t
 
-/-- The rate at `κ = 1000` is attained on a quadratic of the class. -/
+/-- The rate at `κ = 1000` is attained on the quadratic `(μ/2) ‖y‖²` with `μ = L/1000`, which
+belongs to the class. The minimiser is `0`. -/
 theorem heavyBall_rate_1000_sharp [Nontrivial E] {L : ℝ} (hL : 0 < L) :
-    ∃ (f : E → ℝ) (g : E → E) (x : ℕ → E), IsSmoothStronglyConvex (L / 1000) L f g ∧ g 0 = 0 ∧
-      IsHeavyBall (387381978567129 / 496633000000000 / L) (878213437313 / 1000000000000) g x ∧ x 1 ≠ 0 ∧
+    ∃ x : ℕ → E,
+      IsSmoothStronglyConvex (L / 1000) L (fun y : E => L / 1000 / 2 * ‖y‖ ^ 2) (fun y : E => (L / 1000) • y) ∧
+      IsHeavyBall (387381978567129 / 496633000000000 / L) (878213437313 / 1000000000000)
+        (fun y : E => (L / 1000) • y) x ∧ x 1 ≠ 0 ∧
       ∀ t, ‖x (t + 1) - 0‖ = (496633 / 500000) ^ t * ‖x 1 - 0‖ := by
   refine exists_geometric (by positivity) (by linarith [div_le_self hL.le (by norm_num : (1 : ℝ) ≤ 1000)])
     (by norm_num) ?_
@@ -138,10 +149,13 @@ theorem heavyBall_rate_10000 {L : ℝ} (hL : 0 < L) {f : E → ℝ} {g : E → E
   rw [← e] at hf
   exact cert10000_valid.rate hL hf hxs hx t
 
-/-- The rate at `κ = 10000` is attained on a quadratic of the class. -/
+/-- The rate at `κ = 10000` is attained on the quadratic `(μ/2) ‖y‖²` with `μ = L/10000`, which
+belongs to the class. The minimiser is `0`. -/
 theorem heavyBall_rate_10000_sharp [Nontrivial E] {L : ℝ} (hL : 0 < L) :
-    ∃ (f : E → ℝ) (g : E → E) (x : ℕ → E), IsSmoothStronglyConvex (L / 10000) L f g ∧ g 0 = 0 ∧
-      IsHeavyBall (74017896690099 / 249811300000000 / L) (960020029523 / 1000000000000) g x ∧ x 1 ≠ 0 ∧
+    ∃ x : ℕ → E,
+      IsSmoothStronglyConvex (L / 10000) L (fun y : E => L / 10000 / 2 * ‖y‖ ^ 2) (fun y : E => (L / 10000) • y) ∧
+      IsHeavyBall (74017896690099 / 249811300000000 / L) (960020029523 / 1000000000000)
+        (fun y : E => (L / 10000) • y) x ∧ x 1 ≠ 0 ∧
       ∀ t, ‖x (t + 1) - 0‖ = (2498113 / 2500000) ^ t * ‖x 1 - 0‖ := by
   refine exists_geometric (by positivity) (by linarith [div_le_self hL.le (by norm_num : (1 : ℝ) ≤ 10000)])
     (by norm_num) ?_
