@@ -1,8 +1,8 @@
 {
   "upload_type": "software",
   "title": "Lean 4 Verification of Hernanz's Achievability Theorem for the Rate of Heavy-Ball Momentum",
-  "version": "1.0.0",
-  "publication_date": "2026-11-29",
+  "version": "1.1.0",
+  "publication_date": "2026-12-03",
   "creators": [
     {
       "name": "Goldstick, David I.",
@@ -32,6 +32,11 @@
       "relation": "requires",
       "identifier": "https://github.com/leanprover-community/mathlib4",
       "resource_type": "software"
+    },
+    {
+      "relation": "isDocumentedBy",
+      "identifier": "https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000095",
+      "resource_type": "other"
     }
   ],
   "references": [
