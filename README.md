@@ -2,6 +2,8 @@
 
 A machine-checked Lean 4 proof of Theorem B of Marcos Hernanz, [*The Optimal Rate Constant of Heavy-Ball Momentum on Smooth Strongly Convex Functions*](https://arxiv.org/abs/2611.12310) (arXiv:2611.12310, 2026), and of the four exact rates of its Section 8.1 and Appendix C.
 
+**Registered on Palomar** as [PALOMAR-2026-12-03-000095](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-03-000095): version 1 is commit `a1f1212`. Release v1.1.0 has the same Lean sources as that commit and adds this notice and the version number. It was registered after Palomar's mechanical verification with `lake comparator` and its automated review of the statements.
+
 Polyak's heavy-ball method,
 
 > x(t+2) = x(t+1) − γ ∇f(x(t+1)) + β (x(t+1) − x(t)),
@@ -155,7 +157,7 @@ python3 gen/emit_b.py HeavyBall
 
 ## How to cite
 
-Goldstick, D. I. (2026). *Lean 4 Verification of Hernanz's Achievability Theorem for the Rate of Heavy-Ball Momentum*. Zenodo. https://doi.org/10.5281/zenodo.24658667 (all versions; v1.0.0 is https://doi.org/10.5281/zenodo.24658668). See also [`CITATION.cff`](CITATION.cff).
+Goldstick, D. I. (2026). *Lean 4 Verification of Hernanz's Achievability Theorem for the Rate of Heavy-Ball Momentum*. Zenodo. https://doi.org/10.5281/zenodo.24658667 (all versions; v1.0.0, in which the statements that a rate is attained do not name the function, is https://doi.org/10.5281/zenodo.24658668). See also [`CITATION.cff`](CITATION.cff).
 
 ## Credits and AI use
 
